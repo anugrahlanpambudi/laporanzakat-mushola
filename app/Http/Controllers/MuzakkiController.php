@@ -1,0 +1,116 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use App\Models\Muzakki;
+
+class MuzakkiController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     */
+    public function index()
+    {
+        $data = Muzakki::latest()->get();
+
+        return view('muzakki.index', compact('data'));
+    }
+
+
+    /**
+     * Show the form for creating a new resource.
+     */
+    public function create()
+    {
+        return view('muzakki.create');
+    }
+
+
+    /**
+     * Store a newly created resource in storage.
+     */
+
+
+    public function store(Request $request)
+    {
+        $data = $request->all();
+
+        if ($data['jenis_zakat'] == 'uang') {
+
+            $uang = str_replace(['Rp', '.', ' '], '', $data['jumlah_uang']);
+
+            $data['jumlah_uang'] = $data['jumlah_jiwa'] * (int)$uang;
+            $data['jumlah_beras'] = null;
+        }
+
+        if ($data['jenis_zakat'] == 'beras') {
+            $data['jumlah_beras'] = $data['jumlah_jiwa'] * 2.5;
+            $data['jumlah_uang'] = null;
+        }
+
+        Muzakki::create($data);
+
+        return redirect()->route('muzakki.index');
+    }
+
+
+
+
+    /**
+     * Display the specified resource.
+     */
+    public function show(string $id)
+    {
+        //
+    }
+
+    /**
+     * Show the form for editing the specified resource.
+     */
+    public function edit($id)
+    {
+        $muzakki = Muzakki::findOrFail($id);
+        return view('muzakki.edit', compact('muzakki'));
+    }
+
+
+    /**
+     * Update the specified resource in storage.
+     */
+    public function update(Request $request, $id)
+    {
+        $muzakki = Muzakki::findOrFail($id);
+        $data = $request->all();
+
+        if ($data['jenis_zakat'] == 'uang') {
+
+            $uang = str_replace(['Rp', '.', ' '], '', $data['jumlah_uang']);
+
+            $data['jumlah_uang'] = $data['jumlah_jiwa'] * (int)$uang;
+            $data['jumlah_beras'] = null;
+        }
+
+        if ($data['jenis_zakat'] == 'beras') {
+            $data['jumlah_beras'] = $data['jumlah_jiwa'] * 2.5;
+            $data['jumlah_uang'] = null;
+        }
+
+        $muzakki->update($data);
+
+        return redirect()->route('muzakki.index');
+    }
+
+
+
+    /**
+     * Remove the specified resource from storage.
+     */
+    public function destroy($id)
+    {
+        $muzakki = Muzakki::findOrFail($id);
+        $muzakki->delete();
+
+        return redirect()->route('muzakki.index');
+    }
+}
