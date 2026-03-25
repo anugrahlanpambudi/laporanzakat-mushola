@@ -19,6 +19,10 @@
                 <h2 class="text-2xl font-bold text-gray-800">
                     Data Zakat Mal
                 </h2>
+                <a href="{{ route('zakatmal.laporan') }}"
+                    class="mt-3 md:mt-0 bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg shadow">
+                    Download PDF
+                </a>
 
                 <a href="{{ route('zakatmal.create') }}"
                     class="mt-3 md:mt-0 bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg shadow">

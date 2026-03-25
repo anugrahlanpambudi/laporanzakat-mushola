@@ -1,12 +1,12 @@
-<nav class="bg-gray-900 shadow-md">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+<nav class="bg-gray-900 shadow-md w-full">
+    <div class="px-4 sm:px-6 lg:px-8">
         <div class="flex justify-between h-16 items-center">
+            
             <!-- Logo & Judul -->
             <div class="flex items-center space-x-3">
                 <a href="{{ route('dashboard') }}" class="flex items-center">
-                    <x-application-logo class="block h-9 w-auto text-gray-200" />
                     <span class="ml-2 text-gray-200 font-bold text-lg">
-                        Zakat Musholah At‑Taqwa
+                        Aplikasi Laporan Zakat Ramadhan
                     </span>
                 </a>
             </div>

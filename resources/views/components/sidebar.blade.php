@@ -6,7 +6,7 @@
 
     <!-- HEADER -->
     <div class="p-6 text-xl font-bold border-b border-gray-700 flex justify-between items-center">
-        <span id="logoText" class="text-blue-400">Musholah At‑Taqwa</span>
+        <span id="logoText" class="text-blue-400">Menu</span>
         <button onclick="toggleCollapse()" class="hidden md:block text-sm hover:text-blue-400">
             ⇆
         </button>
@@ -54,15 +54,14 @@
                 <span class="menu-text">Fidyah</span>
             </a>
         </li>
+        <!-- FOOTER -->
+        <footer class="mt-auto text-center text-xs text-gray-400 border-t border-gray-700 p-4">
+            &copy; {{ date('Y') }} Aplikasi Zakat. All rights reserved.
+        </footer>
 
-        <li>
-            <a href="#"
-                onclick="closeSidebar()"
-                class="flex items-center px-6 py-3 rounded-md transition-all duration-200
-               {{ request()->routeIs('laporan.*') ? 'bg-gray-800 text-blue-400' : 'hover:bg-gray-800' }}">
-                <i class="bi bi-bar-chart-fill mr-3"></i>
-                <span class="menu-text">Laporan</span>
-            </a>
-        </li>
     </ul>
+
+
+
+
 </div>

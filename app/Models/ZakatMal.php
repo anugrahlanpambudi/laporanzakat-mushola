@@ -13,6 +13,7 @@ class ZakatMal extends Model
         'jumlah_harta',
         'jumlah_zakat',
         'catatan',
-        'harga_emas'
+        'harga_emas',
+        'jumlah_muzakki',
     ];
 }

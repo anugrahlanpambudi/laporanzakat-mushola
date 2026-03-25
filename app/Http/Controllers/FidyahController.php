@@ -1,11 +1,33 @@
 <?php
+
 namespace App\Http\Controllers;
 
+use PDF; // alias dari Barryvdh\DomPDF\Facade\Pdf
 use App\Models\Fidyah;
 use Illuminate\Http\Request;
 
 class FidyahController extends Controller
 {
+
+
+    public function laporan()
+    {
+        $data = Fidyah::all();
+
+        // Hitung total orang
+        $totalOrang = $data->sum('jumlah_orang');
+
+        // Hitung total beras dan uang
+        $totalBeras = $data->where('jenis_bayar', 'beras')->sum('jumlah_beras');
+        $totalUang  = $data->where('jenis_bayar', 'uang')->sum('jumlah_uang');
+
+        // Kirim semua variabel ke view
+        $pdf = PDF::loadView('laporan.fidyah', compact('data', 'totalOrang', 'totalBeras', 'totalUang'));
+        return $pdf->download('laporan-fidyah.pdf');
+    }
+
+
+
     public function index()
     {
         $data = Fidyah::all();

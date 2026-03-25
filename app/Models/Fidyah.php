@@ -13,6 +13,7 @@ class Fidyah extends Model
         'jumlah_beras',
         'jumlah_uang',
         'catatan',
+        'jumlah_orang',
     ];
 }
 

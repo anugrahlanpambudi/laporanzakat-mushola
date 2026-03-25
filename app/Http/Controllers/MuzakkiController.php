@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use PDF;
 use Illuminate\Http\Request;
 use App\Models\Muzakki;
 
@@ -10,6 +11,21 @@ class MuzakkiController extends Controller
     /**
      * Display a listing of the resource.
      */
+
+
+    public function laporan()
+    {
+        $data = Muzakki::all();
+
+        $totalJiwa  = $data->sum('jumlah_jiwa');
+        $totalBeras = $data->where('jenis_zakat', 'beras')->sum('jumlah_beras');
+        $totalUang  = $data->where('jenis_zakat', 'uang')->sum('jumlah_uang');
+
+        $pdf = PDF::loadView('laporan.muzakki', compact('data', 'totalJiwa', 'totalBeras', 'totalUang'));
+        return $pdf->download('laporan-muzakki.pdf');
+    }
+
+
     public function index()
     {
         $data = Muzakki::latest()->get();

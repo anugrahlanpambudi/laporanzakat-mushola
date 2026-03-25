@@ -2,11 +2,28 @@
 
 namespace App\Http\Controllers;
 
+use PDF;
 use Illuminate\Http\Request;
 use App\Models\ZakatMal;
 
 class ZakatMalController extends Controller
 {
+
+    public function laporan()
+    {
+        $data = ZakatMal::all();
+
+        $totalOrang = $data->sum('jumlah_muzakki');
+        $totalHarta = $data->sum('jumlah_harta');
+        $totalZakat = $data->sum('jumlah_zakat');
+
+        $pdf = PDF::loadView('laporan.zakatmal', compact('data', 'totalOrang', 'totalHarta', 'totalZakat'));
+        return $pdf->download('laporan-zakatmal.pdf');
+    }
+
+
+
+
     public function index()
     {
         $data = ZakatMal::latest()->get();

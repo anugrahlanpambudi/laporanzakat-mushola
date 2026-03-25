@@ -65,6 +65,8 @@ $totalZakatMal = ZakatMal::sum('jumlah_zakat');
                     </div>
                 </div>
 
+                
+
 
             </div>
 

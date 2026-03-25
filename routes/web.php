@@ -24,7 +24,6 @@ Route::middleware(['auth'])->group(function () {
             'totalBeras',
             'totalJiwa'
         ));
-
     })->name('dashboard');
 
     Route::resource('muzakki', MuzakkiController::class);
@@ -34,6 +33,14 @@ Route::middleware(['auth'])->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
+    // Fidyah
+    Route::get('/laporan/fidyah', [FidyahController::class, 'laporan'])->name('fidyah.laporan');
+
+    // Muzakki
+    Route::get('/laporan/muzakki', [MuzakkiController::class, 'laporan'])->name('muzakki.laporan');
+
+    // Zakat Mal
+    Route::get('/laporan/zakatmal', [ZakatMalController::class, 'laporan'])->name('zakatmal.laporan');
 });
 
 require __DIR__ . '/auth.php';
