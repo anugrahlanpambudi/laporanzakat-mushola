@@ -9,6 +9,7 @@ class Muzakki extends Model
     protected $table = 'muzakki';
 
     protected $fillable = [
+        'user_id',
         'nama',
         'alamat',
         'jumlah_jiwa',

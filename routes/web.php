@@ -1,48 +1,37 @@
 <?php
 
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FidyahController;
 use App\Http\Controllers\MuzakkiController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ZakatMalController;
-use App\Models\Muzakki;
 use Illuminate\Support\Facades\Route;
 
+// Halaman awal sebelum login
 Route::get('/', function () {
     return view('welcome');
 });
 
+// Semua halaman yang butuh login dibungkus di sini
 Route::middleware(['auth'])->group(function () {
 
-    Route::get('/dashboard', function () {
-    // Logika perhitungan dipusatkan di sini
-    $totalUang = Muzakki::where('jenis_zakat', 'uang')->sum('jumlah_uang') ?? 0;
-    $totalBeras = Muzakki::where('jenis_zakat', 'beras')->sum('jumlah_beras') ?? 0;
-    $totalJiwa = Muzakki::sum('jumlah_jiwa') ?? 0;
-    $totalZakatMal = \App\Models\ZakatMal::sum('jumlah_zakat') ?? 0; // Tambahkan ini
+    // DASHBOARD - Memanggil index() di DashboardController
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-    return view('dashboard', compact(
-        'totalUang',
-        'totalBeras',
-        'totalJiwa',
-        'totalZakatMal'
-    ));
-})->name('dashboard');
-
+    // CRUD (Create, Read, Update, Delete) Otomatis
     Route::resource('muzakki', MuzakkiController::class);
-    Route::resource('zakatmal', ZakatMalController::class)->middleware('auth');
+    Route::resource('zakatmal', ZakatMalController::class);
     Route::resource('fidyah', FidyahController::class);
+
+    // LAPORAN PDF
+    Route::get('/laporan/muzakki', [MuzakkiController::class, 'laporan'])->name('muzakki.laporan');
+    Route::get('/laporan/zakatmal', [ZakatMalController::class, 'laporan'])->name('zakatmal.laporan');
+    Route::get('/laporan/fidyah', [FidyahController::class, 'laporan'])->name('fidyah.laporan');
+
+    // SETTING PROFIL
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-
-    // Fidyah
-    Route::get('/laporan/fidyah', [FidyahController::class, 'laporan'])->name('fidyah.laporan');
-
-    // Muzakki
-    Route::get('/laporan/muzakki', [MuzakkiController::class, 'laporan'])->name('muzakki.laporan');
-
-    // Zakat Mal
-    Route::get('/laporan/zakatmal', [ZakatMalController::class, 'laporan'])->name('zakatmal.laporan');
 });
 
 require __DIR__ . '/auth.php';

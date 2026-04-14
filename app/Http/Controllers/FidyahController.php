@@ -2,35 +2,30 @@
 
 namespace App\Http\Controllers;
 
-use PDF; // alias dari Barryvdh\DomPDF\Facade\Pdf
 use App\Models\Fidyah;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth; 
+use Barryvdh\DomPDF\Facade\Pdf;      
 
 class FidyahController extends Controller
 {
-
-
     public function laporan()
     {
-        $data = Fidyah::all();
+        // Hanya ambil data milik user yang sedang login
+        $data = Fidyah::where('user_id', Auth::id())->get();
 
-        // Hitung total orang
         $totalOrang = $data->sum('jumlah_orang');
-
-        // Hitung total beras dan uang
         $totalBeras = $data->where('jenis_bayar', 'beras')->sum('jumlah_beras');
         $totalUang  = $data->where('jenis_bayar', 'uang')->sum('jumlah_uang');
 
-        // Kirim semua variabel ke view
-        $pdf = PDF::loadView('laporan.fidyah', compact('data', 'totalOrang', 'totalBeras', 'totalUang'));
+        
+        $pdf = Pdf::loadView('laporan.fidyah', compact('data', 'totalOrang', 'totalBeras', 'totalUang'));
         return $pdf->download('laporan-fidyah.pdf');
     }
 
-
-
     public function index()
     {
-        $data = Fidyah::all();
+        $data = Fidyah::where('user_id', Auth::id())->latest()->get();
         return view('fidyah.index', compact('data'));
     }
 
@@ -48,6 +43,7 @@ class FidyahController extends Controller
         ]);
 
         $data = [
+            'user_id' => Auth::id(), 
             'nama' => $request->nama,
             'jenis_bayar' => $request->jenis_bayar,
             'jumlah_hari' => $request->jumlah_hari,
@@ -55,13 +51,10 @@ class FidyahController extends Controller
         ];
 
         if ($request->jenis_bayar === 'beras') {
-            // total beras = jumlah_hari × 1 kg
             $data['jumlah_beras'] = $request->jumlah_hari * 1;
             $data['jumlah_uang'] = null;
         } else {
-            // bersihkan input Rp → angka
             $nominalPerHari = preg_replace('/[^0-9]/', '', $request->jumlah_uang);
-            // total uang = nominal per hari × jumlah_hari
             $data['jumlah_uang'] = $nominalPerHari * $request->jumlah_hari;
             $data['jumlah_beras'] = null;
         }
@@ -70,13 +63,17 @@ class FidyahController extends Controller
         return redirect()->route('fidyah.index')->with('success', 'Data Fidyah berhasil ditambahkan');
     }
 
-    public function edit(Fidyah $fidyah)
+    
+    public function edit($id)
     {
+        $fidyah = Fidyah::where('user_id', Auth::id())->findOrFail($id);
         return view('fidyah.edit', compact('fidyah'));
     }
 
-    public function update(Request $request, Fidyah $fidyah)
+    public function update(Request $request, $id)
     {
+        $fidyah = Fidyah::where('user_id', Auth::id())->findOrFail($id);
+        
         $request->validate([
             'nama' => 'required',
             'jenis_bayar' => 'required|in:beras,uang',
@@ -103,8 +100,9 @@ class FidyahController extends Controller
         return redirect()->route('fidyah.index')->with('success', 'Data Fidyah berhasil diupdate');
     }
 
-    public function destroy(Fidyah $fidyah)
+    public function destroy($id)
     {
+        $fidyah = Fidyah::where('user_id', Auth::id())->findOrFail($id);
         $fidyah->delete();
         return redirect()->route('fidyah.index')->with('success', 'Data Fidyah berhasil dihapus');
     }

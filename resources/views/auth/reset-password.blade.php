@@ -10,6 +10,8 @@
 
         <form method="POST" action="{{ route('password.store') }}" class="space-y-5">
             @csrf
+
+            <!-- Token (Cara paling aman ambil token) -->
             <input type="hidden" name="token" value="{{ $request->route('token') }}">
 
             <!-- Email Address -->
@@ -19,33 +21,34 @@
                     <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
                         <i class="bi bi-envelope"></i>
                     </span>
-                    <input id="email" type="email" name="email" :value="old('email', $request->email)" required readonly
+                    <!-- Gunakan request('email') agar lebih simpel dan anti error -->
+                    <input id="email" type="email" name="email" value="{{ old('email', request('email')) }}" required readonly
                         class="w-full pl-10 pr-4 py-3 bg-gray-100 border border-gray-200 rounded-xl outline-none text-slate-500 font-medium cursor-not-allowed">
                 </div>
                 <x-input-error :messages="$errors->get('email')" class="mt-2 text-xs" />
             </div>
 
-            <!-- Password -->
+            <!-- Password Baru -->
             <div>
                 <label class="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">Kata Sandi Baru</label>
                 <div class="relative">
                     <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
                         <i class="bi bi-lock-fill"></i>
                     </span>
-                    <input id="password" type="password" name="password" required autofocus
+                    <input id="password" type="password" name="password" required autofocus autocomplete="new-password"
                         class="w-full pl-10 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition outline-none text-slate-700 font-medium">
                 </div>
                 <x-input-error :messages="$errors->get('password')" class="mt-2 text-xs" />
             </div>
 
-            <!-- Confirm Password -->
+            <!-- Konfirmasi Password -->
             <div>
                 <label class="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">Konfirmasi Sandi</label>
                 <div class="relative">
                     <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
                         <i class="bi bi-shield-check"></i>
                     </span>
-                    <input id="password_confirmation" type="password" name="password_confirmation" required
+                    <input id="password_confirmation" type="password" name="password_confirmation" required autocomplete="new-password"
                         class="w-full pl-10 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition outline-none text-slate-700 font-medium">
                 </div>
                 <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2 text-xs" />

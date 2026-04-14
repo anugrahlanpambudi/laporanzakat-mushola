@@ -1,8 +1,8 @@
 <?php
 
 namespace App\Http\Controllers;
-
-use PDF;
+use Illuminate\Support\Facades\Auth;
+use Barryvdh\DomPDF\Facade\Pdf; 
 use Illuminate\Http\Request;
 use App\Models\Muzakki;
 
@@ -15,21 +15,20 @@ class MuzakkiController extends Controller
 
     public function laporan()
     {
-        $data = Muzakki::all();
+        $data = Muzakki::where('user_id', Auth::id())->get();
 
         $totalJiwa  = $data->sum('jumlah_jiwa');
         $totalBeras = $data->where('jenis_zakat', 'beras')->sum('jumlah_beras');
         $totalUang  = $data->where('jenis_zakat', 'uang')->sum('jumlah_uang');
 
-        $pdf = PDF::loadView('laporan.muzakki', compact('data', 'totalJiwa', 'totalBeras', 'totalUang'));
+        $pdf = Pdf::loadView('laporan.muzakki', compact('data', 'totalJiwa', 'totalBeras', 'totalUang'));
         return $pdf->download('laporan-muzakki.pdf');
     }
 
 
     public function index()
     {
-        $data = Muzakki::latest()->get();
-
+        $data = Muzakki::where('user_id', Auth::id())->latest()->get();
         return view('muzakki.index', compact('data'));
     }
 
@@ -51,6 +50,7 @@ class MuzakkiController extends Controller
     public function store(Request $request)
     {
         $data = $request->all();
+         $data['user_id'] = Auth::id();
 
         if ($data['jenis_zakat'] == 'uang') {
 
@@ -86,7 +86,7 @@ class MuzakkiController extends Controller
      */
     public function edit($id)
     {
-        $muzakki = Muzakki::findOrFail($id);
+        $muzakki = Muzakki::where('user_id', Auth::id())->findOrFail($id);
         return view('muzakki.edit', compact('muzakki'));
     }
 
@@ -96,7 +96,7 @@ class MuzakkiController extends Controller
      */
     public function update(Request $request, $id)
     {
-        $muzakki = Muzakki::findOrFail($id);
+        $muzakki = Muzakki::where('user_id', Auth::id())->findOrFail($id);
         $data = $request->all();
 
         if ($data['jenis_zakat'] == 'uang') {
@@ -124,7 +124,7 @@ class MuzakkiController extends Controller
      */
     public function destroy($id)
     {
-        $muzakki = Muzakki::findOrFail($id);
+        $muzakki = Muzakki::where('user_id', Auth::id())->findOrFail($id);
         $muzakki->delete();
 
         return redirect()->route('muzakki.index');

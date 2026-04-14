@@ -2,31 +2,30 @@
 
 namespace App\Http\Controllers;
 
-use PDF;
-use Illuminate\Http\Request;
 use App\Models\ZakatMal;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth; 
+use Barryvdh\DomPDF\Facade\Pdf;     
 
 class ZakatMalController extends Controller
 {
-
     public function laporan()
     {
-        $data = ZakatMal::all();
+        // Ambil data hanya milik user yang login
+        $data = ZakatMal::where('user_id', Auth::id())->get();
 
         $totalOrang = $data->sum('jumlah_muzakki');
         $totalHarta = $data->sum('jumlah_harta');
         $totalZakat = $data->sum('jumlah_zakat');
 
-        $pdf = PDF::loadView('laporan.zakatmal', compact('data', 'totalOrang', 'totalHarta', 'totalZakat'));
+        $pdf = Pdf::loadView('laporan.zakatmal', compact('data', 'totalOrang', 'totalHarta', 'totalZakat'));
         return $pdf->download('laporan-zakatmal.pdf');
     }
 
-
-
-
     public function index()
     {
-        $data = ZakatMal::latest()->get();
+        // Filter berdasarkan user_id
+        $data = ZakatMal::where('user_id', Auth::id())->latest()->get();
         return view('zakatmal.index', compact('data'));
     }
 
@@ -57,6 +56,7 @@ class ZakatMalController extends Controller
         }
 
         ZakatMal::create([
+            'user_id'      => Auth::id(), 
             'nama'         => $request->nama,
             'jumlah_harta' => $harta,
             'jumlah_zakat' => $harta * 0.025,
@@ -69,13 +69,13 @@ class ZakatMalController extends Controller
 
     public function edit($id)
     {
-        $zakatmal = ZakatMal::findOrFail($id);
+        $zakatmal = ZakatMal::where('user_id', Auth::id())->findOrFail($id);
         return view('zakatmal.edit', compact('zakatmal'));
     }
 
     public function update(Request $request, $id)
     {
-        $zakatmal = ZakatMal::findOrFail($id);
+        $zakatmal = ZakatMal::where('user_id', Auth::id())->findOrFail($id);
 
         $request->validate([
             'nama' => 'required|string|max:255',
@@ -109,7 +109,7 @@ class ZakatMalController extends Controller
 
     public function destroy($id)
     {
-        $zakatmal = ZakatMal::findOrFail($id);
+        $zakatmal = ZakatMal::where('user_id', Auth::id())->findOrFail($id);
         $zakatmal->delete();
 
         return redirect()->route('zakatmal.index')->with('success', 'Data zakat mal berhasil dihapus.');

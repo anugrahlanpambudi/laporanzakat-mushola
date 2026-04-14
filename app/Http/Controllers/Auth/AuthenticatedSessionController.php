@@ -28,7 +28,7 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended('/muzakki');
+       return redirect()->intended('/dashboard');
 
     }
 

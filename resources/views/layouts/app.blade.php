@@ -28,5 +28,33 @@
                 {{ $slot }}
             </main>
         </div>
+
+        <!-- SCRIPT GLOBAL UNTUK SIDEBAR (Diletakkan di sini agar bisa dipakai semua halaman) -->
+        <script>
+            function toggleSidebar() {
+                const sidebar = document.getElementById('sidebar');
+                if (sidebar) {
+                    // Membuka/Menutup sidebar di tampilan Mobile
+                    sidebar.classList.toggle('-translate-x-full');
+                }
+            }
+
+            // Opsional: Fungsi untuk mengecilkan sidebar di tampilan Desktop
+            function toggleCollapse() {
+                const sidebar = document.getElementById('sidebar');
+                const content = document.getElementById('mainContent');
+                const texts = document.querySelectorAll('.menu-text');
+
+                if (sidebar && sidebar.classList.contains('md:w-64')) {
+                    sidebar.classList.replace('md:w-64', 'md:w-20');
+                    if(content) content.classList.replace('md:ml-64', 'md:ml-20');
+                    texts.forEach(el => el.classList.add('hidden'));
+                } else if(sidebar) {
+                    sidebar.classList.replace('md:w-20', 'md:w-64');
+                    if(content) content.classList.replace('md:ml-20', 'md:ml-64');
+                    texts.forEach(el => el.classList.remove('hidden'));
+                }
+            }
+        </script>
     </body>
 </html>

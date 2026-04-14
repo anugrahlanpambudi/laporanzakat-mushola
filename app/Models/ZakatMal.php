@@ -9,6 +9,7 @@ class ZakatMal extends Model
     protected $table = 'zakat_mal';
 
     protected $fillable = [
+        'user_id',
         'nama',
         'jumlah_harta',
         'jumlah_zakat',
