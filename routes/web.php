@@ -14,17 +14,19 @@ Route::get('/', function () {
 Route::middleware(['auth'])->group(function () {
 
     Route::get('/dashboard', function () {
+    // Logika perhitungan dipusatkan di sini
+    $totalUang = Muzakki::where('jenis_zakat', 'uang')->sum('jumlah_uang') ?? 0;
+    $totalBeras = Muzakki::where('jenis_zakat', 'beras')->sum('jumlah_beras') ?? 0;
+    $totalJiwa = Muzakki::sum('jumlah_jiwa') ?? 0;
+    $totalZakatMal = \App\Models\ZakatMal::sum('jumlah_zakat') ?? 0; // Tambahkan ini
 
-        $totalUang = Muzakki::where('jenis_zakat', 'uang')->sum('jumlah_uang');
-        $totalBeras = Muzakki::where('jenis_zakat', 'beras')->sum('jumlah_beras');
-        $totalJiwa = Muzakki::sum('jumlah_jiwa');
-
-        return view('dashboard', compact(
-            'totalUang',
-            'totalBeras',
-            'totalJiwa'
-        ));
-    })->name('dashboard');
+    return view('dashboard', compact(
+        'totalUang',
+        'totalBeras',
+        'totalJiwa',
+        'totalZakatMal'
+    ));
+})->name('dashboard');
 
     Route::resource('muzakki', MuzakkiController::class);
     Route::resource('zakatmal', ZakatMalController::class)->middleware('auth');

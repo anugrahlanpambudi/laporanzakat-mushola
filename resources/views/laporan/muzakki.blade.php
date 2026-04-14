@@ -1,81 +1,154 @@
 <!DOCTYPE html>
 <html>
-
 <head>
-    <title>Laporan Muzakki</title>
+    <meta charset="utf-8">
+    <title>Laporan Muzakki - {{ date('d/m/Y') }}</title>
     <style>
         body {
-            font-family: sans-serif;
-            font-size: 12px;
+            font-family: 'Helvetica', 'Arial', sans-serif;
+            font-size: 11px;
+            color: #333;
+            line-height: 1.4;
         }
 
+        /* Header Laporan */
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #444;
+            padding-bottom: 10px;
+        }
+
+        .header h2 {
+            text-transform: uppercase;
+            margin: 0;
+            font-size: 18px;
+            color: #000;
+        }
+
+        .header p {
+            margin: 5px 0 0;
+            font-size: 12px;
+            color: #666;
+        }
+
+        /* Tabel Styling */
         table {
             width: 100%;
             border-collapse: collapse;
-            margin-top: 20px;
-        }
-
-        th,
-        td {
-            border: 1px solid #000;
-            padding: 6px;
-            text-align: left;
+            margin-top: 10px;
         }
 
         th {
-            background: #f2f2f2;
+            background-color: #f8fafc;
+            color: #475569;
+            text-transform: uppercase;
+            font-size: 9px;
+            font-weight: bold;
+            letter-spacing: 0.5px;
+            padding: 10px 8px;
+            border: 1px solid #e2e8f0;
+        }
+
+        td {
+            padding: 8px;
+            border: 1px solid #e2e8f0;
+            vertical-align: top;
+        }
+
+        .text-center { text-align: center; }
+        .text-right { text-align: right; }
+        .font-bold { font-weight: bold; }
+
+        /* Baris Zebra */
+        tbody tr:nth-child(even) {
+            background-color: #fcfcfc;
+        }
+
+        /* Footer/Total Area */
+        .footer-table {
+            margin-top: 20px;
+            width: 40%; 
+            float: right;
+        }
+
+        .total-box {
+            background-color: #f1f5f9;
+            font-weight: bold;
+        }
+
+        .clear { clear: both; }
+
+        .timestamp {
+            margin-top: 50px;
+            font-size: 9px;
+            color: #94a3b8;
+            text-align: left;
         }
     </style>
 </head>
-
 <body>
-    <h2 align="center">Laporan Data Muzakki</h2>
+
+    <div class="header">
+        <h2>Laporan Data Zakat Fitrah</h2>
+        <p>Aplikasi Zakat Ramadhan - Tahun {{ date('Y') }} / {{ date('Y') - 579 }} H</p>
+        <p style="font-size: 10px;">Dicetak pada: {{ date('d F Y, H:i') }}</p>
+    </div>
+
     <table>
         <thead>
             <tr>
-                <th>No</th>
-                <th>Nama</th>
-                <th>Alamat</th>
-                <th>Jumlah Jiwa</th>
-                <th>Jenis Zakat</th>
-                <th>Jumlah</th>
+                <th width="5%">No</th>
+                <th width="25%">Nama Muzakki</th>
+                <th width="30%">Alamat</th>
+                <th width="10%">Jiwa</th>
+                <th width="10%">Jenis</th>
+                <th width="20%">Jumlah Bayar</th>
             </tr>
         </thead>
         <tbody>
             @foreach($data as $item)
             <tr>
-                <td>{{ $loop->iteration }}</td>
-                <td>{{ $item->nama }}</td>
+                <td class="text-center">{{ $loop->iteration }}</td>
+                <td class="font-bold">{{ $item->nama }}</td>
                 <td>{{ $item->alamat }}</td>
-                <td>{{ $item->jumlah_jiwa }}</td>
-                <td>{{ $item->jenis_zakat }}</td>
-                <td>
+                <td class="text-center">{{ $item->jumlah_jiwa }}</td>
+                <td class="text-center" style="text-transform: capitalize;">{{ $item->jenis_zakat }}</td>
+                <td class="text-right">
                     @if($item->jenis_zakat == 'beras')
-                    {{ $item->jumlah_beras }} Kg
+                        {{ number_format($item->jumlah_beras, 1, ',', '.') }} Kg
                     @else
-                    Rp {{ number_format($item->jumlah_uang, 0, ',', '.') }}
+                        Rp {{ number_format($item->jumlah_uang, 0, ',', '.') }}
                     @endif
                 </td>
             </tr>
             @endforeach
         </tbody>
-        <tfoot>
-            <tr>
-                <td colspan="5" align="right"><strong>Total Jiwa</strong></td>
-                <td>{{ $totalJiwa }}</td>
-            </tr>
-            <tr>
-                <td colspan="5" align="right"><strong>Total Beras</strong></td>
-                <td>{{ $totalBeras }} Kg</td>
-            </tr>
-            <tr>
-                <td colspan="5" align="right"><strong>Total Uang</strong></td>
-                <td>Rp {{ number_format($totalUang, 0, ',', '.') }}</td>
-            </tr>
-        </tfoot>
-
     </table>
 
-</body>
+    <!-- Ringkasan Total -->
+    <div class="footer-table">
+        <table>
+            <tr class="total-box">
+                <td width="60%">Total Jiwa</td>
+                <td width="40%" class="text-right">{{ $totalJiwa }} Orang</td>
+            </tr>
+            <tr class="total-box">
+                <td>Total Beras</td>
+                <td class="text-right">{{ number_format($totalBeras, 1, ',', '.') }} Kg</td>
+            </tr>
+            <tr class="total-box">
+                <td>Total Uang Tunai</td>
+                <td class="text-right">Rp {{ number_format($totalUang, 0, ',', '.') }}</td>
+            </tr>
+        </table>
+    </div>
 
+    <div class="clear"></div>
+
+    <div class="timestamp">
+        * Dokumen ini dihasilkan secara otomatis oleh sistem laporan zakat.
+    </div>
+
+</body>
 </html>

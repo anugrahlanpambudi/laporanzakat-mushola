@@ -1,86 +1,80 @@
 <x-app-layout>
-    <div class="flex">
-        @include('components.sidebar')
+<div class="flex">
+    @include('components.sidebar')
+    <div id="mainContent" class="w-full md:ml-64 transition-all duration-300">
+        <div class="p-4 md:p-8 min-h-screen bg-gray-50">
+            <div class="max-w-2xl mx-auto">
 
-        <div id="mainContent" class="w-full md:ml-64 p-4 md:p-6 transition-all duration-300">
-            <div class="max-w-xl mx-auto">
-
-                <!-- ALERT -->
                 @if(session('alert'))
-                <div class="bg-yellow-100 border-l-4 border-yellow-500 text-yellow-700 p-4 mb-4 rounded">
-                    {{ session('alert') }}
-                </div>
-                @endif
-                @if(session('success'))
-                <div class="bg-green-100 border-l-4 border-green-500 text-green-700 p-4 mb-4 rounded">
-                    {{ session('success') }}
-                </div>
-                @endif
-                @if($errors->any())
-                <div class="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 mb-4 rounded">
-                    <ul class="list-disc ml-4">
-                        @foreach($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
+                <div class="bg-amber-50 border border-amber-200 text-amber-700 px-4 py-3 rounded-2xl mb-6 flex items-center gap-3 shadow-sm">
+                    <i class="bi bi-exclamation-octagon-fill text-xl text-amber-500"></i>
+                    <span class="text-sm font-medium">{{ session('alert') }}</span>
                 </div>
                 @endif
 
-                <!-- CARD -->
-                <div class="bg-white shadow-xl rounded-2xl p-6">
-                    <h2 class="text-xl font-bold mb-2">Edit Zakat Mal</h2>
+                <div class="mb-6">
+                    <a href="{{ route('zakatmal.index') }}" class="text-blue-600 text-sm font-bold flex items-center gap-2 mb-2 hover:underline">
+                        <i class="bi bi-arrow-left"></i> Kembali</a>
+                    <h2 class="text-2xl font-bold text-slate-800 tracking-tight">Edit Zakat Mal</h2>
+                </div>
 
-                    <form method="POST" action="{{ route('zakatmal.update', $zakatmal->id) }}">
-                        @csrf
-                        @method('PUT')
+                <div class="bg-white shadow-sm border border-gray-100 rounded-3xl p-6 md:p-8">
+                    <form method="POST" action="{{ route('zakatmal.update', $zakatmal->id) }}" class="space-y-5">
+                        @csrf @method('PUT')
+                        
+                        <div>
+                            <label class="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">Nama Muzakki</label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+                                    <i class="bi bi-person"></i>
+                                </span>
+                                <input type="text" name="nama" value="{{ $zakatmal->nama }}" required
+                                    class="w-full pl-10 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none transition font-medium">
+                            </div>
+                        </div>
 
-                        <input type="text" name="nama" value="{{ $zakatmal->nama }}"
-                            class="w-full border p-2 rounded-lg mb-3 focus:ring-2 focus:ring-green-400">
+                        <div class="p-4 bg-indigo-50 rounded-2xl border border-indigo-100">
+                            <label class="block text-xs font-bold text-indigo-600 uppercase tracking-widest mb-2">Harga Emas Referensi (Rp/Gram)</label>
+                            <input type="text" id="rupiah_emas" name="harga_emas" value="Rp {{ number_format($zakatmal->harga_emas, 0, ',', '.') }}" required
+                                class="w-full px-4 py-3 bg-white border border-indigo-200 rounded-xl focus:ring-2 focus:ring-indigo-400 outline-none text-slate-700 font-bold text-lg">
+                        </div>
 
-                        <input type="text" id="rupiah" name="jumlah_harta"
-                            value="Rp {{ number_format($zakatmal->jumlah_harta, 0, ',', '.') }}"
-                            class="w-full border p-2 rounded-lg mb-3 focus:ring-2 focus:ring-green-400">
+                        <div class="p-4 bg-slate-900 rounded-2xl border border-slate-800">
+                            <label class="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">Total Harta / Tabungan (Rp)</label>
+                            <input type="text" id="rupiah_harta" name="jumlah_harta" value="Rp {{ number_format($zakatmal->jumlah_harta, 0, ',', '.') }}" required
+                                class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none text-white font-bold text-xl">
+                        </div>
 
-                        <input type="text" id="hargaEmas" name="harga_emas"
-                            value="Rp {{ number_format($zakatmal->harga_emas, 0, ',', '.') }}"
-                            class="w-full border p-2 rounded-lg mb-3 focus:ring-2 focus:ring-green-400">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">Keterangan</label>
+                            <div class="relative">
+                                <span class="absolute top-3 left-3 text-slate-400">
+                                    <i class="bi bi-pencil-square"></i>
+                                </span>
+                                <textarea name="catatan" rows="2" class="w-full pl-10 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none transition font-medium">{{ $zakatmal->catatan }}</textarea>
+                            </div>
+                        </div>
 
-                        <textarea name="catatan"
-                            class="w-full border p-2 rounded-lg mb-3 focus:ring-2 focus:ring-green-400">{{ $zakatmal->catatan }}</textarea>
-
-                        <button class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 rounded-lg mt-2">
-                            Update
+                        <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-2xl shadow-lg transition-all transform active:scale-95">
+                            Update & Hitung Ulang
                         </button>
                     </form>
-
                 </div>
             </div>
         </div>
     </div>
-
-    <!-- SCRIPT -->
-    <script>
-        function formatRupiah(value) {
-            return value.toLocaleString('id-ID');
-        }
-        function getNumber(value) {
-            return parseInt(value.replace(/[^0-9]/g, '')) || 0;
-        }
-        function attachFormatter(id) {
-            const input = document.getElementById(id);
-            if (!input) return;
-            window.addEventListener('load', function() {
-                if (input.value) {
-                    let value = getNumber(input.value);
-                    input.value = value ? 'Rp ' + formatRupiah(value) : '';
-                }
-            });
-            input.addEventListener('keyup', function() {
-                let value = getNumber(this.value);
-                this.value = value ? 'Rp ' + formatRupiah(value) : '';
-            });
-        }
-        attachFormatter('rupiah');
-        attachFormatter('hargaEmas');
-    </script>
+</div>
+<script>
+    function formatRupiah(value) { return value ? 'Rp ' + new Intl.NumberFormat('id-ID').format(value) : ''; }
+    function getNumber(value) { return parseInt(value.replace(/[^0-9]/g, '')) || 0; }
+    const inputEmas = document.getElementById('rupiah_emas');
+    const inputHarta = document.getElementById('rupiah_harta');
+    [inputEmas, inputHarta].forEach(el => {
+        el.addEventListener('keyup', function() {
+            let val = getNumber(this.value);
+            this.value = formatRupiah(val);
+        });
+    });
+    function toggleSidebar() { document.getElementById('sidebar').classList.toggle('-translate-x-full'); }
+</script>
 </x-app-layout>
